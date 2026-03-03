@@ -1,26 +1,241 @@
 @import "tailwindcss";
 
+/* ─── Design tokens ─────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-base: #020815;
+  --bg-surface: #050d1a;
+  --bg-card: #081120;
+  --bg-elevated: #0c1830;
+
+  --cyan: #00d4ff;
+  --cyan-dim: #0891b2;
+  --blue-neon: #3b82f6;
+  --green-neon: #00ff88;
+  --purple-neon: #a855f7;
+
+  --border: rgba(0, 212, 255, 0.12);
+  --border-hover: rgba(0, 212, 255, 0.30);
+  --border-active: rgba(0, 212, 255, 0.55);
+
+  --text-primary: #e0f2fe;
+  --text-secondary: #7dd3fc;
+  --text-muted: #334e68;
+
+  --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.18), 0 0 60px rgba(0, 212, 255, 0.06);
+  --glow-blue: 0 0 20px rgba(59, 130, 246, 0.20), 0 0 60px rgba(59, 130, 246, 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-space);
+  --font-mono: var(--font-mono-code);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Base ──────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-space), "Space Grotesk", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Circuit-board grid background ────────────────────────── */
+.circuit-bg {
+  position: relative;
+  background-color: var(--bg-base);
+  background-image:
+    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.circuit-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 212, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.06) 1px, transparent 1px);
+  background-size: 200px 200px;
+  pointer-events: none;
+}
+
+/* ─── Glow effects ──────────────────────────────────────────── */
+.glow-cyan {
+  box-shadow: var(--glow-cyan);
+}
+
+.glow-blue {
+  box-shadow: var(--glow-blue);
+}
+
+.text-glow-cyan {
+  text-shadow: 0 0 12px rgba(0, 212, 255, 0.60), 0 0 30px rgba(0, 212, 255, 0.30);
+}
+
+/* ─── Neon border animation ─────────────────────────────────── */
+@keyframes border-pulse {
+
+  0%,
+  100% {
+    border-color: rgba(0, 212, 255, 0.25);
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.10);
+  }
+
+  50% {
+    border-color: rgba(0, 212, 255, 0.60);
+    box-shadow: 0 0 18px rgba(0, 212, 255, 0.22);
+  }
+}
+
+.border-neon-pulse {
+  animation: border-pulse 3s ease-in-out infinite;
+}
+
+/* ─── Scanning line ─────────────────────────────────────────── */
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+.scan-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.4), transparent);
+  animation: scan 8s linear infinite;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── Blink cursor ──────────────────────────────────────────── */
+@keyframes blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* ─── Floating glow orb ─────────────────────────────────────── */
+@keyframes float-glow {
+
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translateY(-20px) scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+.float-glow {
+  animation: float-glow 6s ease-in-out infinite;
+}
+
+/* ─── Scroll bar ────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 212, 255, 0.20);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 212, 255, 0.45);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(0, 212, 255, 0.15);
+  border-radius: 999px;
+}
+
+/* ─── Tech font utility ─────────────────────────────────────── */
+.font-tech {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+
+/* ─── Glassmorphism card ────────────────────────────────────── */
+.glass {
+  background: rgba(8, 17, 32, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.glass-hover:hover {
+  background: rgba(12, 24, 48, 0.90);
+  border-color: var(--border-hover);
+}
+
+/* ─── Input neon focus ──────────────────────────────────────── */
+.input-neon:focus-within {
+  border-color: var(--border-active) !important;
+  box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.15), 0 0 20px rgba(0, 212, 255, 0.08);
+}
+
+textarea:focus {
+  outline: none;
+}
+
+
+textarea:focus {
+  outline: none;
 }
